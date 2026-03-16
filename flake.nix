@@ -31,7 +31,7 @@
             shellHook = ''
               export WASI_SDK_PATH="$HOME/wasi-sdk-31.0-x86_64-linux"
               echo "Janet WASM development environment"
-              echo "Build: cd janet_sandbox/wasm && ./build.sh"
+              echo "Build: cd wasm && ./build.sh"
               echo ""
               echo "WASI SDK: $WASI_SDK_PATH"
             '';

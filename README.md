@@ -2,6 +2,8 @@
 
 Safely embed [Janet](https://janet-lang.org) scripting in your Ruby application via WebAssembly. Execute user-authored scripts with configurable sandboxing, resource limits, and pluggable DSL modules.
 
+Note that janet.c in `wasm/build/janet` is just pulled from the [Janet Repo](https://github.com/janet-lang/janet).
+
 ## Features
 
 - **Secure sandboxing** via WebAssembly isolation
@@ -19,6 +21,7 @@ gem 'janet_sandbox'
 ```
 
 You'll also need the `janet.wasm` binary. Either:
+
 1. Download a prebuilt binary from the releases page
 2. Build from source: `rake janet_sandbox:build_wasm` (requires Emscripten)
 
@@ -180,6 +183,7 @@ end
 ```
 
 Expected schema:
+
 - `janet_source` (text) - Required
 - `active` (boolean) - Optional, for scoping
 - `priority` (integer) - Optional, for ordering
