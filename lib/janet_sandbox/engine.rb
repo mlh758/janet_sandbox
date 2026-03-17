@@ -12,8 +12,16 @@ module JanetSandbox
       @config.validate!
 
       # The Wasmtime engine is thread-safe and should be reused
-      # Enable fuel consumption for execution limits
-      @wasm_engine = Wasmtime::Engine.new(consume_fuel: true)
+      # Enable fuel consumption and epoch interruption for execution limits
+      engine_opts = { consume_fuel: true }
+      engine_opts[:epoch_interruption] = true if @config.epoch_interval
+
+      @wasm_engine = Wasmtime::Engine.new(**engine_opts)
+
+      # Start epoch timer if configured (for wall-clock timeouts)
+      if @config.epoch_interval
+        @wasm_engine.start_epoch_interval(@config.epoch_interval)
+      end
 
       # Compile the module once (expensive operation)
       wasm_bytes = File.binread(@config.wasm_path)

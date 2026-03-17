@@ -3,7 +3,7 @@
 module JanetSandbox
   class Configuration
     # Fuel units for Wasmtime (higher = more computation allowed)
-    # ~100k is roughly equivalent to 100ms of simple computation
+    # Only applies to user code execution, not setup/initialization
     attr_accessor :fuel_limit
 
     # Maximum WASM linear memory in bytes (default 4MB)
@@ -21,10 +21,20 @@ module JanetSandbox
     # DSLs enabled by default for all evaluations
     attr_accessor :default_dsls
 
+    # Epoch interval in milliseconds for wall-clock timeouts (default 100ms)
+    # Set to nil to disable epoch-based interruption
+    attr_accessor :epoch_interval
+
+    # Number of epoch intervals before timeout (default 10 = ~1 second with 100ms interval)
+    # Only applies to user code execution, not setup/initialization
+    attr_accessor :epoch_deadline
+
     def initialize
       @fuel_limit      = 100_000
       @memory_limit    = 4 * 1024 * 1024  # 4MB
       @max_result_size = 64 * 1024        # 64KB
+      @epoch_interval  = 100              # 100ms
+      @epoch_deadline  = 10               # 10 intervals = ~1 second
       @wasm_path       = File.expand_path("../../wasm/janet.wasm", __dir__)
       @blocked_symbols = %w[
         os/execute os/spawn os/exit os/shell

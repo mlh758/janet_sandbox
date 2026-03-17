@@ -28,9 +28,10 @@ module JanetSandbox
         .inherit_stdout  # For debugging; could capture instead
         .inherit_stderr
 
-      # Create store with large fuel for setup phase (will be reset for user code)
+      # Create store with large limits for setup phase (will be reset for user code)
       store = Wasmtime::Store.new(@engine.wasm_engine, wasi_p1_config: wasi_config)
       store.set_fuel(10_000_000_000) # 10 billion for setup - effectively unlimited
+      store.set_epoch_deadline(1_000_000) if @config.epoch_deadline # High deadline for setup
 
       # Create linker and add WASI
       linker = Wasmtime::Linker.new(@engine.wasm_engine)
@@ -73,8 +74,11 @@ module JanetSandbox
       user_ptr = sandbox_alloc.call(user_bytes.bytesize)
       memory.write(user_ptr, user_bytes)
 
-      # NOW set fuel limit - only the eval itself is restricted
+      # NOW set execution limits - only the eval itself is restricted
       store.set_fuel(@fuel)
+      if @config.epoch_deadline
+        store.set_epoch_deadline(@config.epoch_deadline)
+      end
 
       status = sandbox_eval_user.call(user_ptr, user_bytes.bytesize)
 
@@ -104,6 +108,8 @@ module JanetSandbox
 
     rescue Wasmtime::Trap => e
       if e.message.include?("fuel") || e.message.include?("out of fuel")
+        raise TimeoutError
+      elsif e.message.include?("epoch") || e.message.include?("interrupt")
         raise TimeoutError
       elsif e.message.include?("memory")
         raise MemoryError
