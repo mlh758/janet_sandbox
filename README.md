@@ -20,10 +20,7 @@ Add to your Gemfile:
 gem 'janet_sandbox'
 ```
 
-You'll also need the `janet.wasm` binary. Either:
-
-1. Download a prebuilt binary from the releases page
-2. Build from source: `rake janet_sandbox:build_wasm` (requires Emscripten)
+The gem ships with a prebuilt `janet.wasm` binary, so it works out of the box.
 
 ## Quick Start
 
@@ -232,25 +229,37 @@ rescue JanetSandbox::DSLNotFoundError => e
 end
 ```
 
-## Building janet.wasm
+## Custom WASM Binary
 
-### Dependencies
+To use a different janet.wasm (e.g., a custom build or newer version):
+
+```ruby
+JanetSandbox.configure do |config|
+  config.wasm_path = '/custom/path/janet.wasm'
+end
+```
+
+## Development
+
+### Rebuilding janet.wasm
+
+The gem ships with a prebuilt janet.wasm, but you can rebuild it to update Janet or modify the build.
+
+**Dependencies:**
 
 - [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) - WASI-enabled Clang/LLVM toolchain
 - `curl` - for downloading Janet source files
-- `bash` - for running the build script
 
-### Setup
+**Setup:**
 
 1. Download wasi-sdk from the [releases page](https://github.com/WebAssembly/wasi-sdk/releases)
-2. Extract it somewhere (e.g., `~/wasi-sdk-22.0`)
-3. Set the `WASI_SDK_PATH` environment variable:
+2. Extract it and set the environment variable:
 
 ```bash
 export WASI_SDK_PATH=~/wasi-sdk-22.0
 ```
 
-### Build
+**Build:**
 
 ```bash
 cd wasm
@@ -263,15 +272,7 @@ Or via rake:
 rake janet_sandbox:build_wasm
 ```
 
-The build script will download Janet source files automatically if not present.
-
-### Custom WASM Path
-
-```ruby
-JanetSandbox.configure do |config|
-  config.wasm_path = '/custom/path/janet.wasm'
-end
-```
+The build script downloads Janet source files automatically if not present.
 
 ## Thread Safety
 
