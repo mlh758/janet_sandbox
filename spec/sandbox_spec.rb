@@ -113,34 +113,23 @@ RSpec.describe JanetSandbox::Sandbox, :wasm do
     end
 
     context "with structured results" do
-      it "parses visibility correctly" do
+      it "parses hash results with bracket access" do
         result = engine.evaluate(
-          source: '{:visibility {:admin true :secret false}}',
+          source: '{:settings {:admin true :secret false}}',
           context: {}
         )
 
-        expect(result.visible?(:admin)).to be true
-        expect(result.visible?(:secret)).to be false
+        expect(result.raw).to be_a(Hash)
+        expect(result[:settings]).to eq({ admin: true, secret: false })
       end
 
-      it "parses validation correctly" do
+      it "parses complex nested structures" do
         result = engine.evaluate(
-          source: '{:validation {:email "Invalid email"}}',
+          source: '{:totals {:total 150 :tax 12}}',
           context: {}
         )
 
-        expect(result.error_for(:email)).to eq("Invalid email")
-        expect(result.valid?).to be false
-      end
-
-      it "parses computed values correctly" do
-        result = engine.evaluate(
-          source: '{:computed {:total 150 :tax 12}}',
-          context: {}
-        )
-
-        expect(result.value_for(:total)).to eq(150)
-        expect(result.value_for(:tax)).to eq(12)
+        expect(result[:totals]).to eq({ total: 150, tax: 12 })
       end
     end
 

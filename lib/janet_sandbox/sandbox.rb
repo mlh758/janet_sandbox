@@ -166,24 +166,7 @@ module JanetSandbox
 
     def parse_result(raw_json)
       data = JSON.parse(raw_json, symbolize_names: true)
-
-      # If the result is a hash with our expected keys, use structured Result
-      if data.is_a?(Hash)
-        Result.new(
-          visibility: data[:visibility] || {},
-          validation: data[:validation] || {},
-          computed:   data[:computed]   || {},
-          raw:        data
-        )
-      else
-        # For non-hash results, wrap in raw
-        Result.new(
-          visibility: {},
-          validation: {},
-          computed:   {},
-          raw:        data
-        )
-      end
+      Result.new(raw: data)
     rescue JSON::ParserError => e
       raise ResultError, "Failed to parse Janet result as JSON: #{e.message}"
     end
