@@ -103,10 +103,11 @@ Copy these to your project and customize as needed.
 
 ```ruby
 JanetSandbox.configure do |config|
-  # Execution limits
-  config.fuel_limit    = 100_000_000  # Fuel units for WASM execution
-  config.memory_limit  = 4 * 1024 * 1024  # 4MB
-  config.max_result_size = 64 * 1024  # 64KB max JSON output
+  # Execution limits (apply only to user code, not setup/DSL loading)
+  config.fuel_limit      = 10_000_000   # Instruction budget for user code
+  config.epoch_interval  = 100          # Wall-clock check interval (ms)
+  config.epoch_deadline  = 10           # Max intervals (~1 second timeout)
+  config.max_result_size = 64 * 1024    # 64KB max JSON output
 
   # Path to WASM binary
   config.wasm_path = '/path/to/janet.wasm'
@@ -120,34 +121,33 @@ JanetSandbox.configure do |config|
 end
 ```
 
+### Execution Limits
+
+JanetSandbox uses two complementary limits:
+
+- **Fuel** (instruction counting) - Catches CPU-intensive computation
+- **Epochs** (wall-clock time) - Catches blocking operations like sleep
+
+Set `epoch_interval` to `nil` to disable wall-clock timeouts.
+
 ## Result Object
 
 Evaluations return a `JanetSandbox::Result`:
 
 ```ruby
 result = JanetSandbox.evaluate(
-  source: '{:visibility {:admin true} :validation {:email "Required"} :computed {:total 100}}',
+  source: '{:status "ok" :total 150 :items [{:name "A"} {:name "B"}]}',
   context: {}
 )
 
-result.raw                    #=> Full parsed hash
-result.visible?(:admin)       #=> true
-result.visible?(:unknown)     #=> true (default)
-result.error_for(:email)      #=> "Required"
-result.value_for(:total)      #=> 100
-result.valid?                 #=> false
-result.errors                 #=> {"email" => "Required"}
-result.to_h                   #=> {visibility: {...}, validation: {...}, computed: {...}}
+result.raw          #=> {status: "ok", total: 150, items: [{name: "A"}, {name: "B"}]}
+result[:status]     #=> "ok"
+result[:total]      #=> 150
+result.to_h         #=> Same as raw for hashes, or {value: raw} for primitives
+result.to_json      #=> JSON string
 ```
 
-### Merging Results
-
-```ruby
-r1 = JanetSandbox.evaluate(source: code1, context: ctx)
-r2 = JanetSandbox.evaluate(source: code2, context: ctx)
-
-merged = r1.merge(r2)  # Later result wins on conflicts
-```
+The Result object is intentionally minimal - your DSL defines the structure, not the gem.
 
 ## Rails Integration
 
@@ -206,7 +206,8 @@ Scripts run in a WASM sandbox with:
 - **No network access** - `net/*` functions removed
 - **No process spawning** - `os/execute`, `os/spawn` removed
 - **No eval/compile** - Prevents meta-evaluation escapes
-- **Fuel-limited execution** - Infinite loops are terminated
+- **Fuel-limited execution** - Instruction budget terminates runaway computation
+- **Epoch-limited execution** - Wall-clock timeout catches blocking operations
 - **Memory-capped** - WASM linear memory has a hard ceiling
 - **Result size limit** - Prevents memory bombs via output
 
@@ -306,12 +307,9 @@ Register a DSL module.
 ### `JanetSandbox::Result`
 
 - `#raw` - Full parsed result
-- `#visible?(field)` - Field visibility
-- `#error_for(field)` - Validation error
-- `#value_for(field)` - Computed value
-- `#valid?` - Any validation errors?
-- `#merge(other)` - Combine results
-- `#to_h` / `#to_json` - Serialize
+- `#[key]` - Bracket access to hash keys (symbol or string)
+- `#to_h` - Hash representation
+- `#to_json` - JSON string
 
 ## License
 
