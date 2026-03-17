@@ -96,6 +96,19 @@ RSpec.describe JanetSandbox::Result do
       expect(result[:missing]).to be_nil
     end
 
+    it "correctly returns false values" do
+      result = described_class.new(raw: { valid: false, enabled: false })
+
+      expect(result[:valid]).to eq(false)
+      expect(result[:enabled]).to eq(false)
+    end
+
+    it "correctly returns nil values" do
+      result = described_class.new(raw: { value: nil })
+
+      expect(result[:value]).to be_nil
+    end
+
     it "returns nil for non-hash raw data" do
       result = described_class.new(raw: "not a hash")
 

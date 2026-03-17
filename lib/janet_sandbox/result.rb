@@ -28,7 +28,8 @@ module JanetSandbox
     # @return [Object]
     def [](key)
       if @raw.is_a?(Hash)
-        @raw[key.to_sym] || @raw[key.to_s]
+        sym_key = key.to_sym
+        @raw.key?(sym_key) ? @raw[sym_key] : @raw[key.to_s]
       else
         nil
       end

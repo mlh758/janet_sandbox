@@ -9,6 +9,7 @@ require_relative "janet_sandbox/configuration"
 require_relative "janet_sandbox/result"
 require_relative "janet_sandbox/engine"
 require_relative "janet_sandbox/sandbox"
+require_relative "janet_sandbox/builtin_dsls"
 
 module JanetSandbox
   class << self
