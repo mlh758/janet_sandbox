@@ -29,7 +29,10 @@ module JanetSandbox
       @memory_limit    = 4 * 1024 * 1024  # 4MB
       @max_result_size = 64 * 1024        # 64KB
       @wasm_path       = File.expand_path("../../wasm/janet.wasm", __dir__)
-      @sandbox_flags   = %i[nonet nofs noprocess noenv]
+      # Note: sandbox_flags is empty by default because Janet's sandbox()
+      # function doesn't work in WASM builds. The features are already
+      # disabled at compile time (JANET_NO_NET, JANET_NO_PROCESSES, etc.)
+      @sandbox_flags   = []
       @blocked_symbols = %w[
         os/execute os/spawn os/exit os/shell
         file/open file/read file/write file/seek file/close file/temp

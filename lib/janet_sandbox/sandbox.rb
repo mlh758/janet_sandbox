@@ -42,6 +42,11 @@ module JanetSandbox
       store = Wasmtime::Store.new(@engine.wasm_engine, wasi_p1_config: wasi_config)
       store.set_fuel(@fuel)
 
+      # Define stubs for functions not available in WASI
+      # tmpfile is deprecated in WASI but Janet's io.c still references it
+      tmpfile_stub = Wasmtime::Func.new(store, [], [:i32]) { 0 }
+      linker.define(store, "env", "tmpfile", tmpfile_stub)
+
       # Instantiate the module
       instance = linker.instantiate(store, @engine.wasm_module)
 

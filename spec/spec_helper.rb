@@ -20,10 +20,15 @@ RSpec.configure do |config|
   config.order = :random
   Kernel.srand config.seed
 
-  config.before(:suite) do
+  config.before(:each) do
     # Configure with test-friendly limits
+    # Note: fuel_limit needs to be high enough for Janet initialization overhead
+    # (sandbox setup, symbol blocking, JSON parsing, etc.)
     JanetSandbox.configure do |c|
-      c.fuel_limit = 50_000
+      c.fuel_limit = 100_000_000
+      # The sandbox() function doesn't work in WASM builds, but features are
+      # already disabled at compile time (JANET_NO_NET, JANET_NO_PROCESSES, etc.)
+      c.sandbox_flags = []
     end
   end
 

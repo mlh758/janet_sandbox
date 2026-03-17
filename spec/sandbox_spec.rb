@@ -98,6 +98,18 @@ RSpec.describe JanetSandbox::Sandbox, :wasm do
 
         expect(result.raw).to eq(3)
       end
+
+      it "makes DSL functions unavailable when overridden with empty array" do
+        JanetSandbox.configuration.enable_dsl(:test_helpers)
+
+        expect {
+          engine.evaluate(
+            source: '(greet "World")',
+            context: {},
+            dsls: []
+          )
+        }.to raise_error(JanetSandbox::EvaluationError)
+      end
     end
 
     context "with structured results" do

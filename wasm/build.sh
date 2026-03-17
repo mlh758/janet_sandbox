@@ -62,8 +62,9 @@ if [[ ! -f "${JANET_DIR}/janet.c" ]]; then
     echo "    Downloaded janet.c and janet.h"
 fi
 
-# Copy our glue code
+# Copy our glue code and JSON module
 cp "${SCRIPT_DIR}/wasmtime_glue.c" "${BUILD_DIR}/wasmtime_glue.c"
+cp "${SCRIPT_DIR}/json.c" "${BUILD_DIR}/json.c"
 
 # Build with clang targeting WASI
 cd "${BUILD_DIR}"
@@ -106,6 +107,7 @@ JANET_DEFINES=(
     -Wl,--allow-undefined \
     "${JANET_DIR}/janet.c" \
     wasmtime_glue.c \
+    json.c \
     -lwasi-emulated-signal \
     -o janet.wasm
 

@@ -1,0 +1,22 @@
+# Build artifacts
+wasm/build/
+*.o
+
+# Ruby gem artifacts
+*.gem
+.bundle/
+pkg/
+Gemfile.lock
+
+# IDE/editor files
+.idea/
+*.swp
+*.swo
+*~
+
+# Test artifacts
+coverage/
+.rspec_status
+
+# Temporary files
+tmp/

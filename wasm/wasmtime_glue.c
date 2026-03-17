@@ -15,6 +15,9 @@
 /* Include Janet header AFTER stdlib to avoid macro conflicts */
 #include "janet.h"
 
+/* Forward declaration for JSON module registration */
+extern void janet_lib_json(JanetTable *env);
+
 /* Result buffer for returning data to host */
 static char *result_buffer = NULL;
 static size_t result_len = 0;
@@ -123,6 +126,9 @@ int sandbox_eval(const char *source_ptr, size_t source_len) {
 
     /* Get core environment */
     JanetTable *env = janet_core_env(NULL);
+
+    /* Register JSON module */
+    janet_lib_json(env);
 
     /* Create a null-terminated copy of the source */
     char *source = malloc(source_len + 1);
