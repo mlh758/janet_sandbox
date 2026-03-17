@@ -98,6 +98,8 @@ JANET_DEFINES=(
     -Wl,--export=sandbox_alloc \
     -Wl,--export=sandbox_free \
     -Wl,--export=sandbox_eval \
+    -Wl,--export=sandbox_setup \
+    -Wl,--export=sandbox_eval_user \
     -Wl,--export=sandbox_result_ptr \
     -Wl,--export=sandbox_result_len \
     -Wl,--export=sandbox_init \
@@ -123,7 +125,9 @@ echo ""
 echo "    Exports:"
 echo "      - sandbox_alloc(size) -> ptr"
 echo "      - sandbox_free(ptr)"
-echo "      - sandbox_eval(source_ptr, source_len) -> status"
+echo "      - sandbox_setup(preamble_ptr, preamble_len) -> status"
+echo "      - sandbox_eval_user(source_ptr, source_len) -> status"
+echo "      - sandbox_eval(source_ptr, source_len) -> status  [legacy]"
 echo "      - sandbox_result_ptr() -> ptr"
 echo "      - sandbox_result_len() -> len"
 

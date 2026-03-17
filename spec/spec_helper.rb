@@ -22,10 +22,9 @@ RSpec.configure do |config|
 
   config.before(:each) do
     # Configure with test-friendly limits
-    # Note: fuel_limit needs to be high enough for Janet initialization overhead
-    # (symbol blocking, JSON parsing, etc.)
+    # Note: fuel_limit only applies to user code now (setup runs separately)
     JanetSandbox.configure do |c|
-      c.fuel_limit = 100_000_000
+      c.fuel_limit = 10_000_000
     end
   end
 
