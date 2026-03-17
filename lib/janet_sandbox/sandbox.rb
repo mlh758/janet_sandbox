@@ -4,13 +4,11 @@ module JanetSandbox
   class Sandbox
     # @param engine [Engine] The parent engine
     # @param fuel [Integer, nil] Override fuel limit
-    # @param memory [Integer, nil] Override memory limit (not currently used)
     # @param dsls [Array<Symbol>, nil] DSLs to inject (nil uses config defaults)
-    def initialize(engine:, fuel: nil, memory: nil, dsls: nil)
+    def initialize(engine:, fuel: nil, dsls: nil)
       @engine = engine
       @config = engine.config
       @fuel   = fuel || @config.fuel_limit
-      @memory = memory || @config.memory_limit
       @dsls   = dsls
     end
 
@@ -24,23 +22,19 @@ module JanetSandbox
     # @raise [MemoryError] if memory limit exceeded
     # @raise [EvaluationError] if the script errors
     def evaluate(source:, context: {})
-      # Create a new store with fuel limit
-      store = Wasmtime::Store.new(@engine.wasm_engine)
-      store.set_fuel(@fuel)
-
       # Set up WASI (Janet needs basic I/O even if sandboxed)
       wasi_config = Wasmtime::WasiConfig.new
         .set_stdin_string("")
         .inherit_stdout  # For debugging; could capture instead
         .inherit_stderr
 
+      # Create store with WASI config and fuel limit
+      store = Wasmtime::Store.new(@engine.wasm_engine, wasi_p1_config: wasi_config)
+      store.set_fuel(@fuel)
+
       # Create linker and add WASI
       linker = Wasmtime::Linker.new(@engine.wasm_engine)
       Wasmtime::WASI::P1.add_to_linker_sync(linker)
-
-      # Create store with WASI config
-      store = Wasmtime::Store.new(@engine.wasm_engine, wasi_p1_config: wasi_config)
-      store.set_fuel(@fuel)
 
       # Define stubs for functions not available in WASI
       # tmpfile is deprecated in WASI but Janet's io.c still references it
@@ -124,11 +118,11 @@ module JanetSandbox
         JANET
       end
 
-      # 3. Inject context as `ctx` variable
+      # 2. Inject context as `ctx` variable
       context_json = context.to_json
       parts << "(def ctx (json/decode `#{escape_janet_long_string(context_json)}` true))"
 
-      # 4. Inject enabled DSLs
+      # 3. Inject enabled DSLs
       dsl_list = effective_dsls
       if dsl_list.any?
         parts << "# ---- DSL MODULES ----"
@@ -139,12 +133,12 @@ module JanetSandbox
         parts << "# ---- END DSL MODULES ----"
       end
 
-      # 5. User source (wrapped to capture result)
+      # 4. User source (wrapped to capture result)
       parts << "# ---- USER CODE ----"
       parts << "(def __user_result__ (do\n#{user_source}\n))"
       parts << "# ---- END USER CODE ----"
 
-      # 6. Encode result as JSON string
+      # 5. Encode result as JSON string
       # This is what gets returned to Ruby
       parts << "(json/encode __user_result__)"
 

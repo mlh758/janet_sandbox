@@ -10,7 +10,6 @@ module JanetSandbox
     def initialize(config = nil)
       @config = config || JanetSandbox.configuration
       @config.validate!
-      @mu = Mutex.new
 
       # The Wasmtime engine is thread-safe and should be reused
       # Enable fuel consumption for execution limits
@@ -24,7 +23,7 @@ module JanetSandbox
     # Create a new Sandbox instance for evaluation.
     # Each sandbox gets its own Wasmtime store (isolated memory + fuel).
     #
-    # @param overrides [Hash] Override fuel:, memory:, dsls: for this sandbox
+    # @param overrides [Hash] Override fuel:, dsls: for this sandbox
     # @return [Sandbox]
     def sandbox(**overrides)
       Sandbox.new(engine: self, **overrides)
