@@ -5,16 +5,16 @@ require_relative "lib/janet_sandbox/version"
 Gem::Specification.new do |spec|
   spec.name          = "janet_sandbox"
   spec.version       = JanetSandbox::VERSION
-  spec.authors       = ["Your Name"]
-  spec.email         = ["you@example.com"]
+  spec.authors       = ["Michael Harris"]
+  spec.email         = ["osiris2918@gmail.com"]
   spec.summary       = "Sandboxed Janet scripting for Ruby applications"
   spec.description   = <<~DESC
     Embed the Janet programming language in Ruby apps via WebAssembly.
-    Safely execute user-authored scripts with configurable sandboxing,
+    Safely execute user-authored scripts with configurable
     resource limits, and pluggable DSL modules. Ideal for business logic,
     dynamic rules, and user-extensible workflows.
   DESC
-  spec.homepage      = "https://github.com/yourname/janet_sandbox"
+  spec.homepage      = "https://github.com/mlh758/janet_sandbox"
   spec.license       = "MIT"
   spec.required_ruby_version = ">= 3.1.0"
 

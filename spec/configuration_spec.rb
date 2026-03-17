@@ -18,10 +18,6 @@ RSpec.describe JanetSandbox::Configuration do
       expect(config.max_result_size).to eq(64 * 1024)
     end
 
-    it "sets default sandbox_flags" do
-      expect(config.sandbox_flags).to eq(%i[nonet nofs noprocess noenv])
-    end
-
     it "has empty default_dsls" do
       expect(config.default_dsls).to eq([])
     end

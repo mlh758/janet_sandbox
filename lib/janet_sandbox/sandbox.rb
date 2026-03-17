@@ -115,12 +115,7 @@ module JanetSandbox
     def build_source(user_source, context)
       parts = []
 
-      # 1. Sandbox restrictions (Janet's built-in sandbox function)
-      # Note: These flags may not all be available depending on Janet build
-      flags = @config.sandbox_flags.map { |f| ":#{f}" }.join(" ")
-      parts << "(sandbox #{flags})" unless @config.sandbox_flags.empty?
-
-      # 2. Remove blocked symbols from environment
+      # 1. Remove blocked symbols from environment
       if @config.blocked_symbols.any?
         symbols = @config.blocked_symbols.map { |s| "'#{s}" }.join(" ")
         parts << <<~JANET

@@ -2,7 +2,7 @@
 
 Safely embed [Janet](https://janet-lang.org) scripting in your Ruby application via WebAssembly. Execute user-authored scripts with configurable sandboxing, resource limits, and pluggable DSL modules.
 
-Note that janet.c in `wasm/build/janet` is just pulled from the [Janet Repo](https://github.com/janet-lang/janet).
+Note that janet.c in `wasm/build/janet` is pulled from the [Janet Repo](https://github.com/janet-lang/janet). The JSON module (`wasm/json.c`) is pulled from [spork](https://github.com/janet-lang/spork) to provide `json/encode` and `json/decode` for Ruby/Janet interop.
 
 ## Features
 
@@ -107,15 +107,12 @@ Copy these to your project and customize as needed.
 ```ruby
 JanetSandbox.configure do |config|
   # Execution limits
-  config.fuel_limit    = 100_000   # ~100ms of computation
+  config.fuel_limit    = 100_000_000  # Fuel units for WASM execution
   config.memory_limit  = 4 * 1024 * 1024  # 4MB
   config.max_result_size = 64 * 1024  # 64KB max JSON output
 
   # Path to WASM binary
   config.wasm_path = '/path/to/janet.wasm'
-
-  # Sandbox flags (Janet's sandbox function)
-  config.sandbox_flags = [:nonet, :nofs, :noprocess, :noenv]
 
   # Block additional symbols
   config.blocked_symbols << 'some/dangerous-fn'
@@ -237,15 +234,38 @@ end
 
 ## Building janet.wasm
 
-Requires [Emscripten](https://emscripten.org/):
+### Dependencies
+
+- [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) - WASI-enabled Clang/LLVM toolchain
+- `curl` - for downloading Janet source files
+- `bash` - for running the build script
+
+### Setup
+
+1. Download wasi-sdk from the [releases page](https://github.com/WebAssembly/wasi-sdk/releases)
+2. Extract it somewhere (e.g., `~/wasi-sdk-22.0`)
+3. Set the `WASI_SDK_PATH` environment variable:
 
 ```bash
-# Install emsdk first
-cd janet_sandbox
+export WASI_SDK_PATH=~/wasi-sdk-22.0
+```
+
+### Build
+
+```bash
+cd wasm
+./build.sh
+```
+
+Or via rake:
+
+```bash
 rake janet_sandbox:build_wasm
 ```
 
-Or set a custom path:
+The build script will download Janet source files automatically if not present.
+
+### Custom WASM Path
 
 ```ruby
 JanetSandbox.configure do |config|
